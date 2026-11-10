@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#070a12" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <title>99.99</title>
+    <link rel="stylesheet" href="/src/ui/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/ui/styles/board.css" />
+    <link rel="stylesheet" href="/src/ui/styles/hud.css" />
+    <link rel="stylesheet" href="/src/ui/styles/inspector.css" />
+    <link rel="stylesheet" href="/src/ui/styles/dock.css" />
+    <link rel="stylesheet" href="/src/ui/styles/screens.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- The board: three stacked canvases, bottom to top (blueprint 3.10). -->
+      <main id="board" class="board">
+        <canvas data-layer="static" aria-hidden="true"></canvas>
+        <canvas data-layer="particles" aria-hidden="true"></canvas>
+        <canvas data-layer="nodes" aria-label="System design board"></canvas>
+      </main>
+
+      <!-- HUD mount points (blueprint 3.5). Each stays out of the way until src/ui fills it. -->
+      <header id="hud-timeline" class="hud hud-timeline" aria-label="Chaos timeline"></header>
+      <nav id="hud-toolbox" class="hud hud-toolbox" aria-label="Toolbox"></nav>
+      <aside id="hud-inspector" class="hud hud-inspector" aria-label="Inspector"></aside>
+      <section id="hud-sla" class="hud hud-sla" aria-label="SLA card"></section>
+      <section id="hud-controls" class="hud hud-controls" aria-label="Controls"></section>
+      <footer id="hud-telemetry" class="hud hud-telemetry" aria-label="Telemetry"></footer>
+
+      <!-- Full-screen screens: world map, level intro, post-mortem, Log Debugger. -->
+      <div id="screen" class="screen"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

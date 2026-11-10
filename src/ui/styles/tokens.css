@@ -1,0 +1,29 @@
+/* Palette and type (blueprint 3.1). Colour carries request type; shape carries status. */
+:root {
+  --bg: #070a12;
+  --grid: #1e293b;
+  --panel: rgb(13 19 34 / 92%);
+  --ink: #e6edf7;
+  --ink-dim: #8b97ad;
+
+  --read: #22d3ee;
+  --write: #f59e0b;
+  --hit: #34d399;
+  --error: #f43f5e;
+  --client-err: #fb923c;
+  --redirect: #fde047;
+  --bot: #a855f7;
+  --dns: #f8fafc;
+  --stale: rgb(148 163 184 / 50%);
+  --hot-from: #fb7185;
+  --hot-to: #ffffff;
+
+  /* Numbers are always mono with tabular figures, so labels beside sparklines do not jitter. */
+  --font-num: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-label: Inter, system-ui, 'Segoe UI', sans-serif;
+
+  --timeline-h: 56px;
+  --strip-h: 104px;
+  --gap: 12px;
+  --radius: 10px;
+}

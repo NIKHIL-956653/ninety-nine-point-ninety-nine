@@ -1,0 +1,78 @@
+/* The Toolbox dock and the Chaos Timeline bar (blueprint 3.5, 3.6). */
+.toolbox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+
+.btn.toolbox-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.btn.toolbox-card:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.toolbox-icon {
+  width: 56px;
+  height: 40px;
+}
+
+.toolbox-name {
+  font: 600 11px var(--font-label);
+}
+
+.toolbox-price {
+  color: var(--ink-dim);
+  font: 11px var(--font-num);
+}
+
+.toolbox-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  padding: 6px 10px;
+  border: 1px solid var(--read);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--read);
+  font: 600 12px var(--font-label);
+  pointer-events: none;
+}
+
+.timeline {
+  position: relative;
+  height: 100%;
+}
+
+.timeline-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.timeline-marker {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--write);
+  font: 12px var(--font-num);
+  cursor: default;
+}
+
+.timeline-marker.boss {
+  color: var(--error);
+  font-size: 13px;
+}

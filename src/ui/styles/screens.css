@@ -1,0 +1,162 @@
+/* Full-screen screens: World Map, Level Intro, Post-mortem. */
+.screen-dim {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(7 10 18 / 72%);
+}
+
+.screen-map {
+  position: absolute;
+  inset: 0;
+  padding: 48px 64px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.map-title {
+  margin: 0 0 32px;
+  font: 600 40px var(--font-num);
+  letter-spacing: 0.08em;
+}
+
+.world {
+  margin-bottom: 32px;
+}
+
+.world-title {
+  margin: 0 0 12px;
+  color: var(--ink-dim);
+  font: 600 13px var(--font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.world-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.btn.level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.btn.level-card.passed {
+  border-color: rgb(52 211 153 / 50%);
+}
+
+.level-id {
+  color: var(--ink-dim);
+  font: 12px var(--font-num);
+}
+
+.level-name {
+  font: 600 14px var(--font-label);
+}
+
+.level-stars {
+  color: var(--write);
+  font: 14px var(--font-num);
+}
+
+.card {
+  width: min(520px, calc(100vw - 2 * var(--gap)));
+  padding: 28px 32px;
+  border: 1px solid var(--grid);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.card.pass {
+  border-color: rgb(52 211 153 / 60%);
+}
+
+.card.fail {
+  border-color: rgb(244 63 94 / 60%);
+}
+
+.card-kicker {
+  color: var(--ink-dim);
+  font: 12px var(--font-num);
+}
+
+.card-title {
+  margin: 6px 0 10px;
+  font: 600 28px var(--font-label);
+}
+
+.card.pass .card-title { color: var(--hit); }
+.card.fail .card-title { color: var(--error); }
+
+.card-brief {
+  margin: 0 0 18px;
+  color: var(--ink-dim);
+  font-size: 14px;
+}
+
+.card-stars {
+  margin-bottom: 14px;
+  color: var(--write);
+  font: 24px var(--font-num);
+}
+
+.card-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.card-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.card-line span { color: var(--ink-dim); }
+.card-line b { font: 600 13px var(--font-num); }
+.card-line.breach b { color: var(--error); }
+
+.strip {
+  position: relative;
+  height: 10px;
+  margin-bottom: 18px;
+  border-radius: 3px;
+  background: rgb(139 151 173 / 15%);
+  overflow: hidden;
+}
+
+.strip-breach {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--error);
+}
+
+.strip-end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn.big {
+  padding: 10px 18px;
+  font-size: 13px;
+}

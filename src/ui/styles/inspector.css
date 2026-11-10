@@ -1,0 +1,177 @@
+/* Inspector drawer, and the label/value rows the SLA card shares with it. */
+.inspector-title {
+  margin: 0 0 8px;
+  font: 600 14px var(--font-label);
+}
+
+.inspector-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--grid);
+}
+
+.inspector-tab {
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-dim);
+  font: 12px var(--font-label);
+  cursor: pointer;
+}
+
+.inspector-tab.active {
+  border-bottom-color: var(--read);
+  color: var(--ink);
+}
+
+.inspector-note {
+  margin: 8px 0 0;
+  color: var(--ink-dim);
+  font: 12px var(--font-num);
+}
+
+.sla-row,
+.field {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 12px;
+}
+
+.sla-label,
+.field-label {
+  flex: 1;
+  color: var(--ink-dim);
+}
+
+.sla-target {
+  color: var(--ink-dim);
+  font: 12px var(--font-num);
+}
+
+.sla-value,
+.field-value {
+  min-width: 76px;
+  font: 12px var(--font-num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sla-row.breach .sla-value,
+.field-value.bad {
+  color: var(--error);
+}
+
+.field-value.warn {
+  color: var(--write);
+}
+
+/* Config panels: a titled block of knobs each. */
+.knob {
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--grid);
+}
+
+.knob:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.knob-title {
+  margin-bottom: 6px;
+  color: var(--ink-dim);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.knob .btn.action {
+  margin-top: 6px;
+}
+
+.btn.tier,
+.btn.route {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+  font: 12px var(--font-num);
+  text-align: left;
+}
+
+.btn.tier b {
+  min-width: 28px;
+}
+
+.btn.tier span {
+  color: var(--ink-dim);
+}
+
+.btn.tier.active span,
+.btn.route.active {
+  color: var(--read);
+}
+
+.knob-slider {
+  width: 100%;
+  margin: 2px 0 8px;
+  accent-color: var(--read);
+}
+
+.knob-value {
+  font: 12px var(--font-num);
+}
+
+/* The Load Balancer's pool */
+.pool-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+
+.pool-light {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-dim);
+}
+
+.pool-light.healthy { background: var(--hit); border-color: var(--hit); }
+.pool-light.probing { background: var(--write); border-color: var(--write); }
+.pool-light.ejected { background: var(--error); border-color: var(--error); }
+
+/* Logs tab */
+.log {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgb(30 41 59 / 60%);
+  font: 11px var(--font-num);
+}
+
+.log-time { color: var(--ink-dim); }
+.log-text { flex: 1; overflow-wrap: anywhere; }
+.log-count { color: var(--ink-dim); }
+.log.warn .log-text { color: var(--write); }
+.log.error .log-text { color: var(--error); }
+
+.knob-select {
+  display: block;
+  width: 100%;
+  margin: 2px 0 6px;
+  padding: 5px 6px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 12px var(--font-num);
+}
+
+.knob-select:disabled {
+  opacity: 0.5;
+}

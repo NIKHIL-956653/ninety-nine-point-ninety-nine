@@ -1,0 +1,41 @@
+import type { RequestKind } from '../../engine/core/Request';
+
+/** One point on the traffic curve. Rates between keyframes are linearly interpolated; the last one holds. */
+export interface WaveKeyframe {
+  /** Seconds from Start Traffic. */
+  t: number;
+  /** Requests per second. */
+  rps: number;
+}
+
+/** One slice of the request mix. Shares across a wave's mix must sum to 1. */
+export interface MixEntry {
+  kind: RequestKind;
+  share: number;
+  /** Method + path label, e.g. "GET /users/{id}". Omit where endpoints do not matter yet. */
+  endpoint?: string;
+  /** Request payload in bytes. */
+  bytes?: number;
+  /** CPU time one of these costs an app server, when it is more than a plain request (a photo filter: 400). */
+  cpuMs?: number;
+  /** Database reads its handler makes. Default 1; 0 for work that never touches the store. */
+  dbReads?: number;
+  /** Who is asking, for an Auth Gate. Default 'user'. */
+  auth?: 'none' | 'user' | 'admin';
+  /** Host name, where the level has DNS: "app.alienbank.com". */
+  host?: string;
+  /** Body encoding of a request with a body. Default 'json'. */
+  contentType?: 'json' | 'form';
+  /** A write that sends only the fields it changes. A "replace" handler nulls the rest. */
+  partial?: boolean;
+  /** Carries a username and password (a login). */
+  credentials?: boolean;
+  /** Where the caller is, for Geo routing. */
+  region?: string;
+}
+
+export interface WaveSpec {
+  /** In ascending time order. */
+  keyframes: WaveKeyframe[];
+  mix: MixEntry[];
+}
