@@ -1,4 +1,5 @@
 import type { RequestKind } from '../../engine/core/Request';
+import type { Plan } from '../../engine/data/QueryCost';
 
 /** One point on the traffic curve. Rates between keyframes are linearly interpolated; the last one holds. */
 export interface WaveKeyframe {
@@ -32,6 +33,11 @@ export interface MixEntry {
   credentials?: boolean;
   /** Where the caller is, for Geo routing. */
   region?: string;
+  /** The tables its handler touches in a database with a schema (World 2), and the plan it runs instead once a named fix is applied. */
+  query?: Plan;
+  queryWith?: Record<string, Plan>;
+  /** Not the users' traffic: an admin script, a batch job. It is drawn and routed but never scored. */
+  unscored?: boolean;
 }
 
 export interface WaveSpec {

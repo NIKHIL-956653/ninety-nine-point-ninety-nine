@@ -9,6 +9,7 @@ import type { Action, LevelSpec } from '../levels/schema/LevelSpec';
 import { Hud } from '../ui/hud/Hud';
 import { ConfigTab } from '../ui/inspector/ConfigTab';
 import { GeneralTab } from '../ui/inspector/GeneralTab';
+import { InsideTab } from '../ui/inspector/InsideTab';
 import { Inspector } from '../ui/inspector/Inspector';
 import { LogsTab } from '../ui/inspector/LogsTab';
 import { ActionLog } from './ActionLog';
@@ -59,7 +60,7 @@ export class GameSession {
       topology,
     );
     this.hud = new Hud(level, bus, palette, options.bossSeen ?? false);
-    this.inspector = new Inspector('hud-inspector', bus, [new GeneralTab(nodeName), new ConfigTab(bus), new LogsTab()], {
+    this.inspector = new Inspector('hud-inspector', bus, [new GeneralTab(nodeName), new ConfigTab(bus), new InsideTab(), new LogsTab()], {
       node: (id) => {
         const [place, node, client] = [topology().positions.get(id), topology().nodes.get(id), topology().clients.get(id)];
         return place && { id, name: place.label ?? internalName(node) ?? nodeName(node?.type ?? 'client'), node, client, sim: this.sim, level, phase: this.phase };

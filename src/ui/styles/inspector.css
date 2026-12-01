@@ -175,3 +175,51 @@
 .knob-select:disabled {
   opacity: 0.5;
 }
+
+/* The Schema panel: a table header with its live row count, then one line per column of chips. */
+.schema-table {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 2px;
+  font-size: 12px;
+}
+
+.schema-column {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0 2px 8px;
+  font-size: 11px;
+}
+
+.schema-column .field-label {
+  flex: 1 0 100%;
+  font: 11px var(--font-num);
+}
+
+.schema-column i {
+  color: var(--ink-dim);
+  font-style: normal;
+}
+
+.schema-column .knob-select {
+  margin: 3px 0 2px;
+}
+
+.btn.chip {
+  padding: 2px 6px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+.btn.chip.active {
+  border-color: var(--read);
+  color: var(--read);
+}
+
+/* The Inside tab: a canvas the width of the drawer. */
+.inside-canvas {
+  display: block;
+  width: 100%;
+}

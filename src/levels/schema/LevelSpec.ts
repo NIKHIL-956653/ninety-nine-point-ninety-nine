@@ -82,6 +82,10 @@ export type ChaosEntry = ChaosTiming &
     | { type: 'snifferTap'; target: string }
     /** The server moves: the zone gets its new address at once, the old one still answers for durationS, and every cache keeps the old one for its TTL. */
     | { type: 'dnsIpChange'; target: string }
+    /** A table in database `target` gains `rows` evenly over the window: an import, a signup campaign. */
+    | { type: 'tableGrowth'; target: string; table: string; rows: number }
+    /** One row of `table` is deleted with exactly these rows under it per child table: the celebrity (level 2.5). */
+    | { type: 'bigDelete'; target: string; table: string; children: Record<string, number> }
   );
 export type ChaosType = ChaosEntry['type'];
 
@@ -96,10 +100,14 @@ export type Action = { tick: number; nodeId: string } & (
 );
 export type ActionType = Action['type'];
 
+/** What the Schema panel lets the player change on a database: keys and indexes, constraints, delete rules, the named fixes, Async Delete. */
+export type SchemaTool = 'keys' | 'constraints' | 'onDelete' | 'fixes' | 'asyncDelete';
+
 export interface ToolboxSpec {
   /** Node types the player may place. */
   nodes: NodeType[];
   actions: ActionType[];
+  schema?: SchemaTool[];
 }
 
 /** The level's own proof that it can be won. */

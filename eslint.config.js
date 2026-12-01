@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 const boundary = (message, ...group) => ['error', { patterns: [{ group, message }] }];
 
 export default defineConfig(
-  globalIgnores(['dist/', 'coverage/', 'node_modules/']),
+  globalIgnores(['dist/', 'coverage/', 'node_modules/', '.scratch/']),
   js.configs.recommended,
   tseslint.configs.strict,
   {

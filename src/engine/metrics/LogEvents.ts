@@ -6,7 +6,7 @@
 export type LogLevel = 'info' | 'warn' | 'error';
 
 /** The closed set of event codes. Later phases add theirs here. */
-export const LOG_CODES = ['QUEUE_FULL', 'HEALTH_CHANGE', 'NODE_DOWN', 'NODE_UP', 'OOM', 'DISK_FULL', 'POOL_CHANGE', 'INTEGRITY', 'CHAOS_EVENT'] as const;
+export const LOG_CODES = ['QUEUE_FULL', 'HEALTH_CHANGE', 'NODE_DOWN', 'NODE_UP', 'OOM', 'DISK_FULL', 'POOL_CHANGE', 'INTEGRITY', 'CHAOS_EVENT', 'TABLE_LOCK'] as const;
 export type LogCode = (typeof LOG_CODES)[number];
 export type LogFields = Record<string, number | string>;
 
@@ -33,6 +33,7 @@ const TEMPLATES: Record<LogCode, (f: LogFields) => string> = {
   POOL_CHANGE: (f) => `${f.target} ${f.to}`,
   INTEGRITY: (f) => `${f.counter} +${round(f.count)}`,
   CHAOS_EVENT: (f) => String(f.label ?? f.type),
+  TABLE_LOCK: (f) => `${f.table} locked ${round(f.ms)} ms: cascade of ${round(f.rows)} rows`,
 };
 
 /** The human-readable line for an event. */

@@ -2,6 +2,8 @@ import { DnsAuthoritativeNode, DnsResolverNode } from '../engine/nodes/DnsNodes'
 import { SinkNode } from '../engine/nodes/ExternalNodes';
 import { LoadBalancerNode, StaticRouterNode } from '../engine/nodes/LoadBalancerNode';
 import type { NodeBase } from '../engine/nodes/NodeBase';
+import { SqlDbNode } from '../engine/nodes/SqlDbNode';
+import { hops } from '../engine/data/QueryCost';
 import { type Palette, withAlpha } from './Palette';
 
 /**
@@ -25,6 +27,18 @@ export function drawInternals(ctx: CanvasRenderingContext2D, node: NodeBase, x: 
   else if (node instanceof SinkNode) pile(ctx, node, x, y, palette);
   else if (node instanceof DnsResolverNode) caption(ctx, node.cache ? `cache ${hitShare(node)}` : 'no cache', x, y, node.cache ? palette.hit : palette.inkDim);
   else if (node instanceof DnsAuthoritativeNode) caption(ctx, `TTL ${node.ttlS}s`, x, y, palette.dns);
+  else if (node instanceof SqlDbNode && node.store) schemaLine(ctx, node, x, y, palette);
+}
+
+/** A database with a schema: its rows, and whether the last query hopped or swept. A padlock while a table lock holds. */
+function schemaLine(ctx: CanvasRenderingContext2D, db: SqlDbNode, x: number, y: number, palette: Palette): void {
+  const store = db.store;
+  if (!store) return;
+  let rows = 0;
+  for (const table of store.schema.tables.values()) rows += table.rows;
+  const sweeps = store.lastPlan?.some((touch) => hops(store.schema, touch) === false) ?? false;
+  const text = db.locked ? 'locked' : `${rows >= 1000 ? `${(rows / 1000).toFixed(rows < 10_000 ? 1 : 0)}k` : Math.round(rows)}${store.lastPlan ? (sweeps ? ' sweep' : ' hop') : ' rows'}`;
+  caption(ctx, text, x, y, db.locked ? palette.error : sweeps ? palette.write : palette.hit);
 }
 
 const hitShare = (resolver: DnsResolverNode): string => `${Math.round((100 * resolver.hits) / Math.max(1, resolver.hits + resolver.misses))}%`;

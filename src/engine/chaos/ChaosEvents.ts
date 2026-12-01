@@ -1,9 +1,10 @@
 import type { ChaosEntry, ChaosType } from '../../levels/schema/LevelSpec';
 import type { Request } from '../core/Request';
-import { secondsToTicks } from '../core/Tick';
+import { TICK_MS, secondsToTicks } from '../core/Tick';
 import type { Topology } from '../core/Topology';
 import type { ClientNode } from '../nodes/ClientNode';
 import { SinkNode } from '../nodes/ExternalNodes';
+import { SqlDbNode } from '../nodes/SqlDbNode';
 
 /**
  * One handler per chaos event type (blueprint 2.7). Each mutates engine state through the same
@@ -77,6 +78,17 @@ const HANDLERS: { [T in ChaosType]: Handler<T> } = {
     const generation = Number(current.split('#')[1] ?? 1) + 1;
     context.topology.setAddress(entry.target, `${entry.target}#${generation}`);
     context.at(untilTick, () => context.topology.retire(entry.target));
+  },
+
+  tableGrowth(entry, tick, untilTick, context) {
+    const db = context.topology.nodes.get(entry.target);
+    if (db instanceof SqlDbNode) db.store?.grow(entry.table, entry.rows, tick, untilTick);
+  },
+
+  // One delete, as a request would do it: refused, cascaded under a lock, or handed to the background job.
+  bigDelete(entry, tick, _untilTick, context) {
+    const db = context.topology.nodes.get(entry.target);
+    if (db instanceof SqlDbNode) db.store?.deleteRow(entry.table, entry.children, tick * TICK_MS, tick);
   },
 };
 

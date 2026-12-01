@@ -191,7 +191,7 @@ export class Simulation {
     this.tap('terminal', request, at, request.doneMs ?? 0);
     if (request.kind === 'bot') {
       if (request.status === 200 && client?.attacker) this.telemetry.count(client.attacker.counter, request.weight);
-    } else {
+    } else if (!request.mix?.unscored) {
       this.telemetry.record(request);
       this.sla.record(request);
     }

@@ -13,12 +13,19 @@ import { putVsPatch } from './worlds/w1-front-door/L1_4_PutVsPatch';
 import { paginated } from './worlds/w1-front-door/L1_5_Paginated';
 import { keysInTheUrl } from './worlds/w1-front-door/L1_6_KeysInTheUrl';
 import { statusCodes } from './worlds/w1-front-door/L1_7_StatusCodes';
+import { rowsAndKeys } from './worlds/w2-ledger/L2_1_RowsAndKeys';
+import { relationships } from './worlds/w2-ledger/L2_2_Relationships';
+import { joins } from './worlds/w2-ledger/L2_3_Joins';
+import { lastLineOfDefense } from './worlds/w2-ledger/L2_4_LastLineOfDefense';
+import { onDelete } from './worlds/w2-ledger/L2_5_OnDelete';
+import { thinRowsFatRows } from './worlds/w2-ledger/L2_6_ThinRowsFatRows';
 
 /** World numbers and their names, for the map. */
-export const WORLDS: Record<number, string> = { 0: 'AlienBank — Foundations', 1: 'The Front Door — DNS and REST' };
+export const WORLDS: Record<number, string> = { 0: 'AlienBank — Foundations', 1: 'The Front Door — DNS and REST', 2: 'The Ledger — Relational Data' };
 
 /** Every level, in play order. A level is unlocked when the one before it is passed. */
 export const CAMPAIGN: readonly LevelSpec[] = [
   theCashier, biggerMachine, moreCounters, theMiddleman, oneLedgerLevel, twoKindsOfHeavy, theSlaContract,
   phonebook, zones, endpoints, putVsPatch, paginated, keysInTheUrl, statusCodes,
+  rowsAndKeys, relationships, joins, lastLineOfDefense, onDelete, thinRowsFatRows,
 ];

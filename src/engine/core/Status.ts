@@ -2,7 +2,7 @@
 export const Status = {
   Ok: 200,
   MovedPermanently: 301, Found: 302,
-  BadRequest: 400, Unauthorized: 401, Forbidden: 403, NotFound: 404, MethodNotAllowed: 405, TooManyRequests: 429,
+  BadRequest: 400, Unauthorized: 401, Forbidden: 403, NotFound: 404, MethodNotAllowed: 405, Conflict: 409, TooManyRequests: 429,
   ServerError: 500, Unavailable: 503, Timeout: 504,
 } as const;
 export type Status = (typeof Status)[keyof typeof Status];

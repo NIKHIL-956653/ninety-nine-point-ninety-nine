@@ -28,6 +28,8 @@ export interface ClientConfig {
   frontDoor?: FrontDoorConfig;
   /** An attacker: it sends nothing of its own, only `rps` bots a second drawn from what the sinks feeding it have stolen. */
   attacker?: { counter: string; rps: number; mix: MixEntry };
+  /** Its own request mix instead of the wave's (an admin script writing straight to the database). Shares must sum to 1. */
+  mix?: MixEntry[];
 }
 
 /** A chaos window on this source: a rate multiplier, and optionally a replacement mix or a boost to some keys. */
@@ -47,6 +49,7 @@ export class ClientNode implements Routing, Reconfigurable {
   readonly users: number;
   readonly frontDoor: ClientRouting;
   readonly attacker: { counter: string; rps: number; mix: MixEntry } | undefined;
+  private readonly wave: WaveSpec;
   /** Stolen credentials or hostnames not yet used, in request units. */
   stolen = 0;
   private readonly share: number;
@@ -59,9 +62,10 @@ export class ClientNode implements Routing, Reconfigurable {
   private waiting: Request[] = [];
   private head = 0;
 
-  constructor(config: ClientConfig, private readonly wave: WaveSpec, shared = new Shared(), wires: () => readonly string[] = () => []) {
-    const shares = wave.mix.reduce((sum, entry) => sum + entry.share, 0);
-    if (wave.mix.length === 0 || Math.abs(shares - 1) > 1e-6) throw new RangeError(`Client ${config.id}: mix shares must sum to 1 (got ${shares})`);
+  constructor(config: ClientConfig, wave: WaveSpec, shared = new Shared(), wires: () => readonly string[] = () => []) {
+    this.wave = config.mix ? { ...wave, mix: config.mix } : wave;
+    const shares = this.wave.mix.reduce((sum, entry) => sum + entry.share, 0);
+    if (this.wave.mix.length === 0 || Math.abs(shares - 1) > 1e-6) throw new RangeError(`Client ${config.id}: mix shares must sum to 1 (got ${shares})`);
     this.id = config.id;
     this.users = config.users ?? 1;
     this.frontDoor = new ClientRouting(config.frontDoor ?? {}, shared, wires);
