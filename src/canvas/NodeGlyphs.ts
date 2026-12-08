@@ -14,6 +14,7 @@ const NAMES: Record<string, string> = {
   client: 'Traffic Source',
   'app-server': 'App Server',
   'sql-db': 'SQL Database',
+  'document-db': 'Document DB',
   'load-balancer': 'Load Balancer',
   'static-router': 'Static Router',
   'gpu-worker': 'GPU Worker',
@@ -51,6 +52,21 @@ const GLYPHS: Record<string, Painter> = {
     ctx.lineTo(0.7 * s, -0.55 * s);
     ctx.moveTo(-0.7 * s, 0);
     ctx.ellipse(0, 0, 0.7 * s, 0.25 * s, 0, Math.PI, 0, true);
+  },
+  // A stack of documents with a folded corner: self-contained, any shape.
+  'document-db'(ctx, s) {
+    for (const [dx, dy] of [[0.18, -0.18], [0, 0], [-0.18, 0.18]] as const) {
+      ctx.moveTo((-0.5 + dx) * s, (-0.6 + dy) * s);
+      ctx.lineTo((0.2 + dx) * s, (-0.6 + dy) * s);
+      ctx.lineTo((0.5 + dx) * s, (-0.3 + dy) * s);
+      ctx.lineTo((0.5 + dx) * s, (0.6 + dy) * s);
+      ctx.lineTo((-0.5 + dx) * s, (0.6 + dy) * s);
+      ctx.closePath();
+    }
+    ctx.moveTo(-0.42 * s, 0.25 * s);
+    ctx.lineTo(0.1 * s, 0.25 * s);
+    ctx.moveTo(-0.42 * s, 0.42 * s);
+    ctx.lineTo(0.2 * s, 0.42 * s);
   },
   // One line in, three out: it chooses.
   'load-balancer'(ctx, s) {

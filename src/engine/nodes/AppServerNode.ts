@@ -53,6 +53,8 @@ export class AppServerNode extends NodeBase implements Routing, Wired, Reconfigu
   /** What it is wired to: a GPU Worker for heavy jobs, and a store (or next service) for everything else. */
   private gpu: string | undefined;
   private downstream: string | undefined;
+  /** Every store it is wired to, so a route may name one. */
+  stores: string[] = [];
 
   constructor(config: AppServerConfig, sink?: EventSink) {
     const { tier, routes, workerThreads, baseLatencyMs, parallelize, accepts, redirect, errorBody, ...base } = config;
@@ -106,7 +108,8 @@ export class AppServerNode extends NodeBase implements Routing, Wired, Reconfigu
 
   rewire(targets: readonly { id: string; type: string }[]): void {
     this.gpu = targets.find((target) => target.type === 'gpu-worker')?.id;
-    this.downstream = targets.find((target) => target.type !== 'gpu-worker')?.id;
+    this.stores = targets.filter((target) => target.type !== 'gpu-worker').map((target) => target.id);
+    this.downstream = this.stores[0];
   }
 
   /** 404, 405 and 400 are answered at the door: no handler means no work, however many workers are idle. A redirecting server bounces everything. */
@@ -126,8 +129,9 @@ export class AppServerNode extends NodeBase implements Routing, Wired, Reconfigu
     }
     request.responseBytes = this.table.rows(request) * ROW_BYTES;
     if (this.offloads(request)) return this.gpu;
-    if (this.table.match(request)?.downstream === false || request.mix?.dbReads === 0) return undefined;
-    return this.downstream;
+    const route = this.table.match(request);
+    if (route?.downstream === false || request.mix?.dbReads === 0) return undefined;
+    return route?.store !== undefined && this.stores.includes(route.store) ? route.store : this.downstream;
   }
 
   /** Served requests are checked for the two things no gate caught: a write that nulled fields, and a caller who should not have got in. */

@@ -36,6 +36,8 @@ export interface MixEntry {
   /** The tables its handler touches in a database with a schema (World 2), and the plan it runs instead once a named fix is applied. */
   query?: Plan;
   queryWith?: Record<string, Plan>;
+  /** A write that must be atomic (a payment): a store without transactions lands it twice when two overlap. */
+  transactional?: boolean;
   /** Not the users' traffic: an admin script, a batch job. It is drawn and routed but never scored. */
   unscored?: boolean;
 }

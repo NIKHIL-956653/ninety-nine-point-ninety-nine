@@ -19,13 +19,15 @@ import { joins } from './worlds/w2-ledger/L2_3_Joins';
 import { lastLineOfDefense } from './worlds/w2-ledger/L2_4_LastLineOfDefense';
 import { onDelete } from './worlds/w2-ledger/L2_5_OnDelete';
 import { thinRowsFatRows } from './worlds/w2-ledger/L2_6_ThinRowsFatRows';
+import { theJoinWall } from './worlds/w3-beyond-tables/L3_1_TheJoinWall';
 
 /** World numbers and their names, for the map. */
-export const WORLDS: Record<number, string> = { 0: 'AlienBank — Foundations', 1: 'The Front Door — DNS and REST', 2: 'The Ledger — Relational Data' };
+export const WORLDS: Record<number, string> = { 0: 'AlienBank — Foundations', 1: 'The Front Door — DNS and REST', 2: 'The Ledger — Relational Data', 3: 'Beyond Tables — NoSQL' };
 
 /** Every level, in play order. A level is unlocked when the one before it is passed. */
 export const CAMPAIGN: readonly LevelSpec[] = [
   theCashier, biggerMachine, moreCounters, theMiddleman, oneLedgerLevel, twoKindsOfHeavy, theSlaContract,
   phonebook, zones, endpoints, putVsPatch, paginated, keysInTheUrl, statusCodes,
   rowsAndKeys, relationships, joins, lastLineOfDefense, onDelete, thinRowsFatRows,
+  theJoinWall,
 ];

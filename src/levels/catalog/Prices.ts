@@ -2,6 +2,7 @@
 export const PRICES = {
   appServer: { S: 40, M: 80, L: 160, XL: 320, '2XL': 640 },
   sqlDb: { S: 100, M: 200, L: 400, XL: 800 },
+  documentDb: 150,
   loadBalancer: 25,
   staticRouter: 0,
   gpuWorker: 400,

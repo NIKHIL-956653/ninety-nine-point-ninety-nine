@@ -1,6 +1,7 @@
 import type { EventBus } from '../../../app/EventBus';
 import { AppServerNode } from '../../../engine/nodes/AppServerNode';
 import { SinkNode } from '../../../engine/nodes/ExternalNodes';
+import { nodeName } from '../../../canvas/NodeGlyphs';
 import { el } from '../../dom';
 import type { NodeView } from '../Inspector';
 import { type Panel, label } from './Panel';
@@ -46,7 +47,7 @@ export class ServerPanel implements Panel {
       const candidates = [...new Set([...sim.topology.clients.keys()].flatMap((id) => [...sim.topology.outgoing(id)]))].filter((id) => id !== view.id);
       if (candidates.join(',') !== this.targets) {
         this.targets = candidates.join(',');
-        const fresh = select(candidates.map((id) => ({ value: id, label: `→ ${sim.topology.positions.get(id)?.label ?? id}` })), (value) => this.retarget(value));
+        const fresh = select(candidates.map((id) => ({ value: id, label: `→ ${sim.topology.positions.get(id)?.label ?? nodeName(sim.topology.nodes.get(id)?.type ?? id)}` })), (value) => this.retarget(value));
         this.target.replaceWith(fresh);
         this.target = fresh;
       }

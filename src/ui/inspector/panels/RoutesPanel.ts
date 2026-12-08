@@ -1,6 +1,7 @@
 import type { EventBus } from '../../../app/EventBus';
 import { AppServerNode, type Route } from '../../../engine/nodes/AppServerNode';
 import { splitEndpoint } from '../../../engine/core/Status';
+import { nodeName } from '../../../canvas/NodeGlyphs';
 import { el } from '../../dom';
 import type { NodeView } from '../Inspector';
 import { type Panel, label } from './Panel';
@@ -8,6 +9,7 @@ import { allEndpoints, allMixes, select } from './Traffic';
 
 const WITH_BODY = new Set(['POST', 'PUT', 'PATCH']);
 const PAGES = ['all', '20', '50', '100'];
+type Picker = HTMLSelectElement & { set(v: string): void };
 
 /**
  * The server's route table: every endpoint the level's traffic or contract names, whether this
@@ -16,7 +18,7 @@ const PAGES = ['all', '20', '50', '100'];
  */
 export class RoutesPanel implements Panel {
   readonly element = el('div', { class: 'knob' });
-  private rows = new Map<string, { toggle: HTMLButtonElement; semantics?: HTMLSelectElement & { set(v: string): void }; page?: HTMLSelectElement & { set(v: string): void } }>();
+  private rows = new Map<string, { toggle: HTMLButtonElement; semantics?: Picker; page?: Picker; store?: Picker }>();
   private readonly accepts = new Map<'json' | 'form', HTMLButtonElement>();
   private built = '';
   private view: NodeView | undefined;
@@ -31,8 +33,10 @@ export class RoutesPanel implements Panel {
     this.view = view;
     const partial = allMixes(level).some((entry) => entry.partial);
     const bodies = endpoints.some((endpoint) => WITH_BODY.has(splitEndpoint(endpoint)[0]));
-    const key = `${level.id}|${endpoints.join(',')}|${node.routes.map((r) => r.rows ?? '').join(',')}`;
-    if (key !== this.built) this.build(key, endpoints, node.routes, partial, bodies);
+    // A server wired to more than one store lets each route choose its store (World 3).
+    const stores = node.stores.length > 1 ? node.stores.map((id) => ({ value: id, label: `→ ${view.sim.topology.positions.get(id)?.label ?? nodeName(view.sim.topology.nodes.get(id)?.type ?? id)}` })) : [];
+    const key = `${level.id}|${endpoints.join(',')}|${node.routes.map((r) => r.rows ?? '').join(',')}|${stores.map((s) => s.value).join(',')}`;
+    if (key !== this.built) this.build(key, endpoints, node.routes, partial, bodies, stores);
     const live = phase !== 'done';
     for (const [endpoint, row] of this.rows) {
       const route = node.routes.find((r) => r.endpoint === endpoint);
@@ -50,6 +54,11 @@ export class RoutesPanel implements Panel {
         row.page.disabled = !live;
         if (route) row.page.set(route.pageSize === undefined ? 'all' : String(route.pageSize));
       }
+      if (row.store) {
+        row.store.hidden = !route;
+        row.store.disabled = !live;
+        if (route) row.store.set(route.store !== undefined && node.stores.includes(route.store) ? route.store : (node.stores[0] ?? ''));
+      }
     }
     for (const [type, button] of this.accepts) {
       button.classList.toggle('active', !node.accepts || node.accepts.includes(type));
@@ -58,7 +67,7 @@ export class RoutesPanel implements Panel {
     return true;
   }
 
-  private build(key: string, endpoints: string[], routes: Route[], partial: boolean, bodies: boolean): void {
+  private build(key: string, endpoints: string[], routes: Route[], partial: boolean, bodies: boolean, stores: { value: string; label: string }[]): void {
     this.built = key;
     this.rows = new Map();
     this.accepts.clear();
@@ -79,6 +88,10 @@ export class RoutesPanel implements Panel {
       if (routes.find((r) => r.endpoint === endpoint)?.rows !== undefined) {
         row.page = select(PAGES.map((p) => ({ value: p, label: p === 'all' ? 'page size: all rows' : `page size: ${p} rows` })), (value) => this.patchRoute(endpoint, value === 'all' ? { pageSize: undefined } : { pageSize: Number(value) }));
         children.push(row.page);
+      }
+      if (stores.length > 0) {
+        row.store = select(stores, (value) => this.patchRoute(endpoint, { store: value }));
+        children.push(row.store);
       }
       this.rows.set(endpoint, row);
     }

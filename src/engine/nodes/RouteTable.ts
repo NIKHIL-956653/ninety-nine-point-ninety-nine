@@ -14,6 +14,8 @@ export interface Route {
   endpoint: string;
   /** False: this handler answers by itself and makes no downstream call. Default true. */
   downstream?: boolean;
+  /** The store this handler calls, when the server is wired to more than one (World 3: feeds to documents, payments to SQL). */
+  store?: string;
   /** How a write with a partial body is applied. Default: PUT replaces, anything else merges. */
   semantics?: Semantics;
   /** Rows the full result holds; the response carries ROW_BYTES each. */

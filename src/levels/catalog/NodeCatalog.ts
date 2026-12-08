@@ -4,6 +4,7 @@ import type { AuthoritativeConfig, ResolverConfig } from '../../engine/nodes/Dns
 import type { SinkConfig, SinkKind } from '../../engine/nodes/ExternalNodes';
 import type { AuthGateConfig } from '../../engine/nodes/GateNodes';
 import type { KeyRange, LoadBalancerConfig } from '../../engine/nodes/LoadBalancerNode';
+import type { DocumentDbConfig } from '../../engine/nodes/NoSqlNodes';
 import type { SqlDbConfig, SqlTier } from '../../engine/nodes/SqlDbNode';
 import type { LinkSpec, NodeSpec, NodeType } from '../schema/LevelSpec';
 import { FREE, PRICES } from './Prices';
@@ -32,6 +33,12 @@ export const sqlDb = (id: string, at: At, tier: SqlTier, config: Without<SqlDbCo
   ...placed(id, at, label),
   type: 'sql-db',
   config: { ...common, tier, monthlyCost: PRICES.sqlDb[tier], ...config },
+});
+
+export const documentDb = (id: string, at: At, config: Without<DocumentDbConfig> = {}, label?: string): NodeSpec => ({
+  ...placed(id, at, label),
+  type: 'document-db',
+  config: { ...common, monthlyCost: PRICES.documentDb, ...config },
 });
 
 export const loadBalancer = (id: string, at: At, config: Without<LoadBalancerConfig> = {}, label?: string): NodeSpec => ({
@@ -104,6 +111,7 @@ export interface CatalogEntry {
 export const CATALOG: Partial<Record<NodeType, CatalogEntry>> = {
   'app-server': { name: 'App Server', price: `from $${PRICES.appServer.S}`, make: (id, at) => appServer(id, at, 'S') },
   'sql-db': { name: 'SQL Database', price: `from $${PRICES.sqlDb.S}`, make: (id, at) => sqlDb(id, at, 'S') },
+  'document-db': { name: 'Document DB', price: `$${PRICES.documentDb}`, make: (id, at) => documentDb(id, at) },
   'load-balancer': { name: 'Load Balancer', price: `$${PRICES.loadBalancer}`, make: (id, at) => loadBalancer(id, at) },
   'gpu-worker': { name: 'GPU Worker', price: `$${PRICES.gpuWorker}`, make: (id, at) => gpuWorker(id, at) },
   'auth-gate': { name: 'Auth Gate', price: `$${PRICES.authGate}`, make: (id, at) => authGate(id, at) },
