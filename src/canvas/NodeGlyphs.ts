@@ -15,6 +15,9 @@ const NAMES: Record<string, string> = {
   'app-server': 'App Server',
   'sql-db': 'SQL Database',
   'document-db': 'Document DB',
+  'key-value': 'Key-Value Store',
+  columnar: 'Columnar Store',
+  'graph-db': 'Graph DB',
   'load-balancer': 'Load Balancer',
   'static-router': 'Static Router',
   'gpu-worker': 'GPU Worker',
@@ -67,6 +70,42 @@ const GLYPHS: Record<string, Painter> = {
     ctx.lineTo(0.1 * s, 0.25 * s);
     ctx.moveTo(-0.42 * s, 0.42 * s);
     ctx.lineTo(0.2 * s, 0.42 * s);
+  },
+  // A key: ring and shaft.
+  'key-value'(ctx, s) {
+    ctx.moveTo(-0.15 * s, -0.25 * s);
+    ctx.arc(-0.35 * s, -0.25 * s, 0.2 * s, 0, Math.PI * 2);
+    ctx.moveTo(-0.15 * s, -0.25 * s);
+    ctx.lineTo(0.55 * s, 0.45 * s);
+    ctx.moveTo(0.35 * s, 0.25 * s);
+    ctx.lineTo(0.5 * s, 0.1 * s);
+    ctx.moveTo(0.2 * s, 0.4 * s);
+    ctx.lineTo(0.35 * s, 0.25 * s);
+  },
+  // Three columns, one lit by the query.
+  columnar(ctx, s) {
+    for (const x of [-0.45, -0.1, 0.25]) ctx.rect(x * s, -0.55 * s, 0.2 * s, 1.1 * s);
+    ctx.moveTo(-0.1 * s, -0.2 * s);
+    ctx.lineTo(0.1 * s, -0.2 * s);
+    ctx.moveTo(-0.1 * s, 0.05 * s);
+    ctx.lineTo(0.1 * s, 0.05 * s);
+    ctx.moveTo(-0.1 * s, 0.3 * s);
+    ctx.lineTo(0.1 * s, 0.3 * s);
+  },
+  // Nodes and edges.
+  'graph-db'(ctx, s) {
+    const pts: [number, number][] = [[-0.45, -0.35], [0.35, -0.45], [0.45, 0.35], [-0.3, 0.45], [0.02, 0.02]];
+    for (const [a, b] of [[0, 4], [1, 4], [2, 4], [3, 4], [0, 1], [2, 3]] as const) {
+      const [p, q] = [pts[a], pts[b]];
+      if (p && q) {
+        ctx.moveTo(p[0] * s, p[1] * s);
+        ctx.lineTo(q[0] * s, q[1] * s);
+      }
+    }
+    for (const [x, y] of pts) {
+      ctx.moveTo((x + 0.09) * s, y * s);
+      ctx.arc(x * s, y * s, 0.09 * s, 0, Math.PI * 2);
+    }
   },
   // One line in, three out: it chooses.
   'load-balancer'(ctx, s) {

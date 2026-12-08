@@ -4,7 +4,8 @@ import type { AuthoritativeConfig, ResolverConfig } from '../../engine/nodes/Dns
 import type { SinkConfig } from '../../engine/nodes/ExternalNodes';
 import type { AuthGateConfig } from '../../engine/nodes/GateNodes';
 import type { LoadBalancerConfig, StaticRouterConfig } from '../../engine/nodes/LoadBalancerNode';
-import type { DocumentDbConfig } from '../../engine/nodes/NoSqlNodes';
+import type { NodeConfig } from '../../engine/nodes/NodeBase';
+import type { ColumnarConfig, DocumentDbConfig } from '../../engine/nodes/NoSqlNodes';
 import type { SqlDbConfig } from '../../engine/nodes/SqlDbNode';
 import type { SlaLine, SlaSpec } from './SlaSpec';
 import type { MixEntry, WaveSpec } from './WaveSpec';
@@ -26,6 +27,8 @@ export type NodeSpec =
   | (Placed & { type: 'gpu-worker'; config: Omit<GpuWorkerConfig, 'id'> })
   | (Placed & { type: 'sql-db'; config: Omit<SqlDbConfig, 'id'> })
   | (Placed & { type: 'document-db'; config: Omit<DocumentDbConfig, 'id'> })
+  | (Placed & { type: 'key-value' | 'graph-db'; config: Omit<NodeConfig, 'id' | 'type' | 'workerThreads' | 'baseLatencyMs'> })
+  | (Placed & { type: 'columnar'; config: Omit<ColumnarConfig, 'id'> })
   | (Placed & { type: 'load-balancer'; config: Omit<LoadBalancerConfig, 'id'> })
   | (Placed & { type: 'static-router'; config: Omit<StaticRouterConfig, 'id'> })
   | (Placed & { type: 'auth-gate'; config: Omit<AuthGateConfig, 'id'> })

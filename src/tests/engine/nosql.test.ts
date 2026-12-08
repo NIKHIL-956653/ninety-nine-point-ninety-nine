@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createSimulation } from '../../engine/index';
 import type { AppServerNode } from '../../engine/nodes/AppServerNode';
-import { DOCUMENT_RPS, DocumentDbNode } from '../../engine/nodes/NoSqlNodes';
+import { COLUMNAR_BATCH_COST, COLUMNAR_WRITE_COST, ColumnarNode, DOCUMENT_RPS, DocumentDbNode, GRAPH_FANOUT, GraphDbNode, KV_RPS, KeyValueNode, edgesVisited } from '../../engine/nodes/NoSqlNodes';
 import { documentDb } from '../../levels/catalog/NodeCatalog';
 import type { MixEntry } from '../../levels/schema/WaveSpec';
-import { app, client, db, flatWave, level, play, wires } from './fixtures';
+import { app, client, db, flatWave, level, play, request, wires } from './fixtures';
 
 const FEED = 'GET /feed';
 const PAY = 'POST /payments';
@@ -57,5 +57,21 @@ describe('the Document DB (World 3)', () => {
     const onSql = createSimulation(polyglot({ [PAY]: 'db' }, payments, 200));
     play(onSql);
     expect(onSql.telemetry.counters.get('doubleCharges') ?? 0).toBe(0);
+  });
+
+  it('the other specialists: a key-value hop is one unit at 50,000 a second; an aggregate costs its rows in columns; a traversal costs the edges it visits', () => {
+    const kv = new KeyValueNode({ id: 'kv', monthlyCost: 0 }, undefined);
+    expect(kv.maxRPS).toBe(KV_RPS);
+    const cols = new ColumnarNode({ id: 'cols', monthlyCost: 0 }, undefined);
+    const average = request({ scanRows: 10_000_000 });
+    const mark = request({ kind: 'write' });
+    expect(cols['work'](average)).toBe(50);
+    expect(cols['work'](mark)).toBe(COLUMNAR_WRITE_COST);
+    cols.reconfigure({ batchLoader: true });
+    expect(cols['work'](mark)).toBe(COLUMNAR_BATCH_COST);
+    const graph = new GraphDbNode({ id: 'graph', monthlyCost: 0 }, undefined);
+    expect(edgesVisited(3, GRAPH_FANOUT)).toBe(1 + 5 + 25);
+    expect(graph['work'](request({ depth: 3 }))).toBe(31);
+    expect(graph['work'](request({}))).toBe(1);
   });
 });

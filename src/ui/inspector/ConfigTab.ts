@@ -11,6 +11,7 @@ import { RangePanel } from './panels/RangePanel';
 import { RoutesPanel } from './panels/RoutesPanel';
 import { ServerPanel } from './panels/ServerPanel';
 import { SqlSchemaPanel } from './panels/SqlSchemaPanel';
+import { StorePanel } from './panels/StorePanel';
 import { TierPanel } from './panels/TierPanel';
 
 /**
@@ -24,7 +25,7 @@ export class ConfigTab implements Tab {
   private readonly empty = el('p', { class: 'inspector-note' }, '—');
 
   constructor(bus: EventBus) {
-    this.panels = [new TierPanel(bus), new ActionsPanel(bus), new ServerPanel(bus), new RoutesPanel(bus), new LbPanel(bus), new RangePanel(bus), new DnsPanel(bus), new GatePanel(bus), new ClientPanel(bus), new SqlSchemaPanel(bus)];
+    this.panels = [new TierPanel(bus), new ActionsPanel(bus), new ServerPanel(bus), new RoutesPanel(bus), new LbPanel(bus), new RangePanel(bus), new DnsPanel(bus), new GatePanel(bus), new ClientPanel(bus), new SqlSchemaPanel(bus), new StorePanel(bus)];
     this.element = el('div', { class: 'tab' }, ...this.panels.map((panel) => panel.element), this.empty);
   }
 

@@ -1,5 +1,6 @@
 import { type Request, Status } from '../core/Request';
 import type { Rng } from '../core/Rng';
+import { type Reconfigurable, assignKnobs } from './Knobs';
 import { SQL_CURVE } from './SqlDbNode';
 import { type EventSink, NodeBase, type NodeConfig, type StepResult } from './NodeBase';
 
@@ -67,4 +68,71 @@ export class DocumentDbNode extends NodeBase {
   protected override work(request: Request): number {
     return request.weight;
   }
+}
+
+/** The Key-Value Store: sessions, counters, dedupe keys. One hop to one value, 1 ms, 50,000 a second. */
+export const KV_BASE_MS = 1;
+export const KV_RPS = 50_000;
+
+export class KeyValueNode extends NodeBase {
+  constructor(config: Omit<NodeConfig, 'type' | 'workerThreads' | 'baseLatencyMs'>, sink?: EventSink) {
+    super({ degradationCurve: SQL_CURVE, ...config, type: 'key-value', workerThreads: (KV_RPS * KV_BASE_MS) / 1000, baseLatencyMs: KV_BASE_MS }, sink);
+  }
+  protected override work(request: Request): number {
+    return request.weight;
+  }
+}
+
+/**
+ * The Columnar Store: an aggregate reads one column, so a query over ten million rows costs
+ * fifty plain reads, not ten million; a single-row write is the expensive thing (every column is
+ * its own file) unless the Batch Loader groups them.
+ */
+export const COLUMNAR_BASE_MS = 2;
+export const COLUMNAR_RPS = 2000;
+/** Rows one plain read's worth of aggregate covers. */
+export const COLUMNAR_ROWS_PER_READ = 200_000;
+/** A single-row write costs this many reads (the write ceiling is 100 a second); batched, a tenth. */
+export const COLUMNAR_WRITE_COST = 20;
+export const COLUMNAR_BATCH_COST = 2;
+
+export interface ColumnarConfig extends Omit<NodeConfig, 'type' | 'workerThreads' | 'baseLatencyMs'> {
+  /** Writes are grouped and loaded in batches. Default false. */
+  batchLoader?: boolean;
+}
+
+export class ColumnarNode extends NodeBase implements Reconfigurable {
+  batchLoader: boolean;
+  constructor(config: ColumnarConfig, sink?: EventSink) {
+    const { batchLoader = false, ...base } = config;
+    super({ degradationCurve: SQL_CURVE, ...base, type: 'columnar', workerThreads: (COLUMNAR_RPS * COLUMNAR_BASE_MS) / 1000, baseLatencyMs: COLUMNAR_BASE_MS }, sink);
+    this.batchLoader = batchLoader;
+  }
+  reconfigure(patch: Record<string, unknown>): void {
+    assignKnobs(this, patch, ['batchLoader']);
+  }
+  protected override work(request: Request): number {
+    if (request.kind === 'write') return request.weight * (this.batchLoader ? COLUMNAR_BATCH_COST : COLUMNAR_WRITE_COST);
+    return request.weight * Math.max(1, (request.mix?.scanRows ?? 0) / COLUMNAR_ROWS_PER_READ);
+  }
+}
+
+/** The Graph DB: 1 ms per edge hop. A traversal of depth d over fan-out f visits 1 + f + f² + … edges. */
+export const GRAPH_HOP_MS = 1;
+export const GRAPH_WORKERS = 8;
+export const GRAPH_FANOUT = 5;
+
+export class GraphDbNode extends NodeBase {
+  constructor(config: Omit<NodeConfig, 'type' | 'workerThreads' | 'baseLatencyMs'>, sink?: EventSink) {
+    super({ degradationCurve: SQL_CURVE, ...config, type: 'graph-db', workerThreads: GRAPH_WORKERS, baseLatencyMs: GRAPH_HOP_MS }, sink);
+  }
+  protected override work(request: Request): number {
+    return request.weight * edgesVisited(request.mix?.depth ?? 1, request.mix?.fanout ?? GRAPH_FANOUT);
+  }
+}
+
+export function edgesVisited(depth: number, fanout: number): number {
+  let edges = 0;
+  for (let level = 0; level < Math.max(1, depth); level++) edges += fanout ** level;
+  return edges;
 }

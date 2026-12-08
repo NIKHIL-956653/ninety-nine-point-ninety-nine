@@ -38,6 +38,10 @@ export interface MixEntry {
   queryWith?: Record<string, Plan>;
   /** Fields the write carries beyond the table's columns (a new feature's field): a table without them rejects the row. */
   fields?: string[];
+  /** Rows an aggregate reads (a columnar query), and the depth and fan-out of a graph traversal. */
+  scanRows?: number;
+  depth?: number;
+  fanout?: number;
   /** A write that must be atomic (a payment): a store without transactions lands it twice when two overlap. */
   transactional?: boolean;
   /** Not the users' traffic: an admin script, a batch job. It is drawn and routed but never scored. */

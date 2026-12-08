@@ -4,7 +4,7 @@ import type { AuthoritativeConfig, ResolverConfig } from '../../engine/nodes/Dns
 import type { SinkConfig, SinkKind } from '../../engine/nodes/ExternalNodes';
 import type { AuthGateConfig } from '../../engine/nodes/GateNodes';
 import type { KeyRange, LoadBalancerConfig } from '../../engine/nodes/LoadBalancerNode';
-import type { DocumentDbConfig } from '../../engine/nodes/NoSqlNodes';
+import type { ColumnarConfig, DocumentDbConfig } from '../../engine/nodes/NoSqlNodes';
 import type { SqlDbConfig, SqlTier } from '../../engine/nodes/SqlDbNode';
 import type { LinkSpec, NodeSpec, NodeType } from '../schema/LevelSpec';
 import { FREE, PRICES } from './Prices';
@@ -39,6 +39,14 @@ export const documentDb = (id: string, at: At, config: Without<DocumentDbConfig>
   ...placed(id, at, label),
   type: 'document-db',
   config: { ...common, monthlyCost: PRICES.documentDb, ...config },
+});
+
+export const keyValue = (id: string, at: At, label?: string): NodeSpec => ({ ...placed(id, at, label), type: 'key-value', config: { ...common, monthlyCost: PRICES.keyValue } });
+export const graphDb = (id: string, at: At, label?: string): NodeSpec => ({ ...placed(id, at, label), type: 'graph-db', config: { ...common, monthlyCost: PRICES.graphDb } });
+export const columnar = (id: string, at: At, config: Without<ColumnarConfig> = {}, label?: string): NodeSpec => ({
+  ...placed(id, at, label),
+  type: 'columnar',
+  config: { ...common, monthlyCost: PRICES.columnar, ...config },
 });
 
 export const loadBalancer = (id: string, at: At, config: Without<LoadBalancerConfig> = {}, label?: string): NodeSpec => ({
@@ -112,6 +120,9 @@ export const CATALOG: Partial<Record<NodeType, CatalogEntry>> = {
   'app-server': { name: 'App Server', price: `from $${PRICES.appServer.S}`, make: (id, at) => appServer(id, at, 'S') },
   'sql-db': { name: 'SQL Database', price: `from $${PRICES.sqlDb.S}`, make: (id, at) => sqlDb(id, at, 'S') },
   'document-db': { name: 'Document DB', price: `$${PRICES.documentDb}`, make: (id, at) => documentDb(id, at) },
+  'key-value': { name: 'Key-Value Store', price: `$${PRICES.keyValue}`, make: (id, at) => keyValue(id, at) },
+  columnar: { name: 'Columnar Store', price: `$${PRICES.columnar}`, make: (id, at) => columnar(id, at) },
+  'graph-db': { name: 'Graph DB', price: `$${PRICES.graphDb}`, make: (id, at) => graphDb(id, at) },
   'load-balancer': { name: 'Load Balancer', price: `$${PRICES.loadBalancer}`, make: (id, at) => loadBalancer(id, at) },
   'gpu-worker': { name: 'GPU Worker', price: `$${PRICES.gpuWorker}`, make: (id, at) => gpuWorker(id, at) },
   'auth-gate': { name: 'Auth Gate', price: `$${PRICES.authGate}`, make: (id, at) => authGate(id, at) },

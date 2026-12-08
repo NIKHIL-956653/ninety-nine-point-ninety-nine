@@ -6,7 +6,7 @@ import { SinkNode } from './ExternalNodes';
 import { AuthGateNode } from './GateNodes';
 import { LoadBalancerNode, StaticRouterNode } from './LoadBalancerNode';
 import type { NodeBase } from './NodeBase';
-import { DocumentDbNode } from './NoSqlNodes';
+import { ColumnarNode, DocumentDbNode, GraphDbNode, KeyValueNode } from './NoSqlNodes';
 import { Dataset, SqlDbNode } from './SqlDbNode';
 
 /** A board entry that becomes a queueing node. Traffic sources are built by the Topology, which owns the wave. */
@@ -39,6 +39,12 @@ export function createNode(spec: ServerSpec, sink: EventSink | undefined, shared
       return new GpuWorkerNode({ ...spec.config, id }, sink);
     case 'document-db':
       return new DocumentDbNode({ ...spec.config, id }, sink);
+    case 'key-value':
+      return new KeyValueNode({ ...spec.config, id }, sink);
+    case 'columnar':
+      return new ColumnarNode({ ...spec.config, id }, sink);
+    case 'graph-db':
+      return new GraphDbNode({ ...spec.config, id }, sink);
     case 'sql-db':
       return new SqlDbNode({ ...spec.config, id }, sink, shared.dataset(spec.config.dataset));
     case 'load-balancer':

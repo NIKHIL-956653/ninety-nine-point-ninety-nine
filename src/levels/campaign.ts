@@ -21,6 +21,7 @@ import { onDelete } from './worlds/w2-ledger/L2_5_OnDelete';
 import { thinRowsFatRows } from './worlds/w2-ledger/L2_6_ThinRowsFatRows';
 import { theJoinWall } from './worlds/w3-beyond-tables/L3_1_TheJoinWall';
 import { schemaOnTheFly } from './worlds/w3-beyond-tables/L3_2_SchemaOnTheFly';
+import { fourSpecialists } from './worlds/w3-beyond-tables/L3_3_FourSpecialists';
 
 /** World numbers and their names, for the map. */
 export const WORLDS: Record<number, string> = { 0: 'AlienBank — Foundations', 1: 'The Front Door — DNS and REST', 2: 'The Ledger — Relational Data', 3: 'Beyond Tables — NoSQL' };
@@ -30,5 +31,5 @@ export const CAMPAIGN: readonly LevelSpec[] = [
   theCashier, biggerMachine, moreCounters, theMiddleman, oneLedgerLevel, twoKindsOfHeavy, theSlaContract,
   phonebook, zones, endpoints, putVsPatch, paginated, keysInTheUrl, statusCodes,
   rowsAndKeys, relationships, joins, lastLineOfDefense, onDelete, thinRowsFatRows,
-  theJoinWall, schemaOnTheFly,
+  theJoinWall, schemaOnTheFly, fourSpecialists,
 ];
