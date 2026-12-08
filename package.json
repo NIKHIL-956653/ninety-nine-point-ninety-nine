@@ -19,6 +19,9 @@
     "validate": "vitest run src/tests/levels"
   },
   "devDependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
     "@eslint/js": "^10.0.0",
     "eslint": "^10.0.0",
     "typescript": "^5.7.0",
