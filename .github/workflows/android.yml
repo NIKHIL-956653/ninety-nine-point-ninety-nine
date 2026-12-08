@@ -25,7 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # The ubuntu-latest runner ships the Android SDK; gradle picks it up from ANDROID_HOME.
       - run: npm ci
       - run: npm run check
       - run: npm run build
