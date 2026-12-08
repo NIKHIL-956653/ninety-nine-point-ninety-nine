@@ -85,6 +85,11 @@ const HANDLERS: { [T in ChaosType]: Handler<T> } = {
     if (db instanceof SqlDbNode) db.store?.grow(entry.table, entry.rows, tick, untilTick);
   },
 
+  schemaChange(entry, tick, untilTick, context) {
+    const db = context.topology.nodes.get(entry.target);
+    if (db instanceof SqlDbNode) db.store?.alter(entry.table, entry.column, (untilTick - tick) * TICK_MS / 1000, tick * TICK_MS, tick);
+  },
+
   // One delete, as a request would do it: refused, cascaded under a lock, or handed to the background job.
   bigDelete(entry, tick, _untilTick, context) {
     const db = context.topology.nodes.get(entry.target);

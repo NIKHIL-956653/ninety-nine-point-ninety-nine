@@ -1,5 +1,6 @@
 import type { EventBus } from '../../../app/EventBus';
 import type { Column, DeleteRule, Table } from '../../../engine/data/Schema';
+import { TICK_MS } from '../../../engine/core/Tick';
 import { SqlDbNode } from '../../../engine/nodes/SqlDbNode';
 import type { SchemaTool } from '../../../levels/schema/LevelSpec';
 import { el } from '../../dom';
@@ -28,6 +29,7 @@ export class SqlSchemaPanel implements Panel {
   private counts = new Map<string, HTMLElement>();
   private fixes = new Map<string, HTMLButtonElement>();
   private readonly async = el('button', { class: 'btn action', type: 'button' });
+  private readonly online = el('button', { class: 'btn action', type: 'button' });
   private built = '';
   private view: NodeView | undefined;
 
@@ -35,6 +37,10 @@ export class SqlSchemaPanel implements Panel {
     this.async.addEventListener('click', () => {
       const node = this.view?.node;
       if (node instanceof SqlDbNode && node.store) this.send({ asyncDelete: !node.store.asyncDelete });
+    });
+    this.online.addEventListener('click', () => {
+      const node = this.view?.node;
+      if (node instanceof SqlDbNode && node.store) this.send({ onlineMigration: !node.store.migration.online });
     });
   }
 
@@ -67,6 +73,10 @@ export class SqlSchemaPanel implements Panel {
     label(this.async, `Async Delete  ·  ${node.store.asyncDelete ? 'on' : 'off'}`);
     this.async.classList.toggle('active', node.store.asyncDelete);
     this.async.disabled = done;
+    const { migration } = node.store;
+    label(this.online, `Online Migration  ·  ${migration.online ? 'on' : 'off'}${migration.pending ? `  ·  ${migration.copying ? 'copying' : 'locked'} ${migration.remainingS(view.sim.tick * TICK_MS).toFixed(0)} s` : ''}`);
+    this.online.classList.toggle('active', migration.online);
+    this.online.disabled = done || migration.pending !== undefined;
     return true;
   }
 
@@ -93,6 +103,7 @@ export class SqlSchemaPanel implements Panel {
       }
     }
     if (tools.includes('asyncDelete')) rows.push(this.async);
+    if (tools.includes('migration')) rows.push(this.online);
     const lint = schema?.lint() ?? [];
     this.element.replaceChildren(el('div', { class: 'knob-title' }, 'Schema'), ...rows, ...(lint.length ? [el('p', { class: 'inspector-note' }, lint.join('  ·  '))] : []));
   }

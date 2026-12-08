@@ -88,6 +88,8 @@ export type ChaosEntry = ChaosTiming &
     | { type: 'tableGrowth'; target: string; table: string; rows: number }
     /** One row of `table` is deleted with exactly these rows under it per child table: the celebrity (level 2.5). */
     | { type: 'bigDelete'; target: string; table: string; children: Record<string, number> }
+    /** ALTER TABLE adds `column` to `table` in database `target`: a 20 s lock, or a copy of durationS with Online Migration on. */
+    | { type: 'schemaChange'; target: string; table: string; column: string }
   );
 export type ChaosType = ChaosEntry['type'];
 
@@ -103,7 +105,7 @@ export type Action = { tick: number; nodeId: string } & (
 export type ActionType = Action['type'];
 
 /** What the Schema panel lets the player change on a database: keys and indexes, constraints, delete rules, the named fixes, Async Delete. */
-export type SchemaTool = 'keys' | 'constraints' | 'onDelete' | 'fixes' | 'asyncDelete';
+export type SchemaTool = 'keys' | 'constraints' | 'onDelete' | 'fixes' | 'asyncDelete' | 'migration';
 
 export interface ToolboxSpec {
   /** Node types the player may place. */

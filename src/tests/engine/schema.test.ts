@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Status } from '../../engine/core/Request';
 import { Rng } from '../../engine/core/Rng';
-import { TICK_MS } from '../../engine/core/Tick';
 import { admit, deletion } from '../../engine/data/Constraints';
 import { C_IDX_MS, C_SCAN_MS, planMs, writeUnits } from '../../engine/data/QueryCost';
 import { Schema, type SchemaSpec } from '../../engine/data/Schema';
-import { DELETE_MS_PER_ROW } from '../../engine/data/SqlStore';
+import { DELETE_MS_PER_ROW } from '../../engine/data/Deletes';
+import { ALTER_LOCK_MS, ONLINE_WRITE_COST } from '../../engine/data/Migration';
 import { createSimulation } from '../../engine/index';
 import { SQL_BASE_MS, SqlDbNode } from '../../engine/nodes/SqlDbNode';
 import type { MixEntry } from '../../levels/schema/WaveSpec';
@@ -150,7 +150,27 @@ describe('constraints and deletes', () => {
     expect(cascading.telemetry.counters.get('complianceViolations') ?? 0).toBe(0);
   });
 
-  it('TICK_MS is the lock clock', () => {
-    expect(TICK_MS).toBe(50);
+  it('ALTER TABLE locks the database for 20 s; an online migration copies for its duration at three times the write cost; the column lands when done', () => {
+    const make = (online: boolean) => new SqlDbNode({ id: 'db', tier: 'L', monthlyCost: 0, onlineMigration: online, schema: blog() }, undefined);
+    const video = request({ kind: 'write', fields: ['video'], query: [{ table: 'posts', insert: true }] });
+    const locking = make(false);
+    locking.store?.alter('posts', 'video', 30, 0, 0);
+    locking.step(1, new Rng(1));
+    expect(locking.locked).toBe(true);
+    expect(locking.store?.lockUntilMs).toBe(ALTER_LOCK_MS);
+    const online = make(true);
+    const plain = online.store?.work(video, 1) ?? 0;
+    expect(online.store?.refusal(video, 0)).toBe(Status.BadRequest); // no video column yet
+    online.store?.alter('posts', 'video', 30, 0, 0);
+    online.step(1, new Rng(1));
+    expect(online.locked).toBe(false);
+    expect(online.store?.migration.copying).toBe(true);
+    expect(online.store?.work(video, 1)).toBeCloseTo(1 + (plain - 1) * ONLINE_WRITE_COST, 6); // the write part triples, s_0 does not
+    expect(online.store?.refusal(video, 1000)).toBe(Status.BadRequest); // still no column until cutover
+    online.step(601, new Rng(1)); // 30.05 s in
+    expect(online.store?.migration.copying).toBe(false);
+    expect(online.store?.schema.table('posts')?.column('video')).toBeDefined();
+    expect(online.store?.refusal(video, 31_000)).toBeUndefined();
+    expect(online.store?.work(video, 1)).toBeCloseTo(plain, 6);
   });
 });

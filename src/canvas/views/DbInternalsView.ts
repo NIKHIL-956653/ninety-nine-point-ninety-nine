@@ -18,7 +18,6 @@ const SWEEP_MS = 700;
 
 const mono = '10px "IBM Plex Mono", ui-monospace, monospace';
 const fmt = (n: number): string => Math.round(n).toLocaleString('en-US');
-
 /** Stack height in px for a table: log scale, so growth is visible without dwarfing everything. */
 const stackHeight = (table: Table): number => MIN_STACK + PX_PER_DECADE * Math.log10(Math.max(1, table.rows));
 /** Row thickness in px: thin rows are hairlines, a 100 KB row is a slab. */
@@ -50,7 +49,8 @@ export function drawDbInternals(ctx: CanvasRenderingContext2D, node: SqlDbNode, 
     y += height + GAP + 14;
   }
   if (store.lastPlan) drawBeams(ctx, node, tops, width, nowMs, palette);
-  if (store.backlog > 0) drawFuse(ctx, store.backlog, y - 10, width, palette);
+  if (store.backlog > 0) drawStrip(ctx, `background delete  ·  ${fmt(store.backlog)} rows to go`, y - 10, Math.min(width - 16, Math.log10(Math.max(1, store.backlog)) * 40), false, palette);
+  if (store.migration.copying) drawStrip(ctx, `shadow table copy  ·  ${store.migration.remainingS(simMs).toFixed(0)} s to cutover  ·  writes x3`, y - 10, width - 16, true, palette);
   if (node.locked) drawPadlock(ctx, width, y, (store.lockUntilMs - simMs) / 1000, palette);
 }
 
@@ -105,15 +105,13 @@ function drawBeams(ctx: CanvasRenderingContext2D, node: SqlDbNode, tops: Map<str
     if (touch.insert || touch.update) {
       // A write: a new row slides in at the bottom of the stack.
       const slide = Math.min(1, phase * 1.6);
-      ctx.strokeStyle = withAlpha(palette.write, 0.9);
-      ctx.lineWidth = rowThickness(table);
+      [ctx.strokeStyle, ctx.lineWidth] = [withAlpha(palette.write, 0.9), rowThickness(table)];
       ctx.beginPath();
       ctx.moveTo(right - (right - left) * slide, at.top + at.height - 2);
       ctx.lineTo(right, at.top + at.height - 2);
       ctx.stroke();
     } else if (touch.delete) {
-      ctx.strokeStyle = withAlpha(palette.error, 0.8);
-      ctx.lineWidth = 1;
+      [ctx.strokeStyle, ctx.lineWidth] = [withAlpha(palette.error, 0.8), 1];
       ctx.strokeRect(left - 2, at.top + at.height * 0.4, right - left + 4, 3);
     } else if (hop) {
       // Three steps down the tree, then the row lights up.
@@ -152,13 +150,17 @@ function drawBeams(ctx: CanvasRenderingContext2D, node: SqlDbNode, tops: Map<str
   }
 }
 
-function drawFuse(ctx: CanvasRenderingContext2D, backlog: number, y: number, width: number, palette: Palette): void {
-  ctx.textAlign = 'left';
-  ctx.fillStyle = palette.write;
-  ctx.fillText(`background delete  ·  ${fmt(backlog)} rows to go`, 8, y);
-  const w = Math.min(width - 16, Math.log10(Math.max(1, backlog)) * 40);
-  ctx.fillStyle = withAlpha(palette.write, 0.7);
-  ctx.fillRect(8, y + 8, w, 3);
+/** A banner under the stacks: a background delete's fuse (solid, shrinking with the rows) or an online copy (dashed, full width). */
+function drawStrip(ctx: CanvasRenderingContext2D, text: string, y: number, barWidth: number, dashed: boolean, palette: Palette): void {
+  [ctx.textAlign, ctx.fillStyle] = ['left', palette.write];
+  ctx.fillText(text, 8, y);
+  [ctx.strokeStyle, ctx.lineWidth] = [withAlpha(palette.write, 0.7), 3];
+  ctx.setLineDash(dashed ? [4, 3] : []);
+  ctx.beginPath();
+  ctx.moveTo(8, y + 9);
+  ctx.lineTo(8 + barWidth, y + 9);
+  ctx.stroke();
+  ctx.setLineDash([]);
 }
 
 function drawPadlock(ctx: CanvasRenderingContext2D, width: number, height: number, secondsLeft: number, palette: Palette): void {

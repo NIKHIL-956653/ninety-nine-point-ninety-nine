@@ -48,8 +48,12 @@ export interface SqlDbConfig extends Omit<NodeConfig, 'type' | 'workerThreads' |
   schema?: SchemaSpec;
   /** Cascades run as a background job instead of inside the request. Default false. */
   asyncDelete?: boolean;
+  /** Schema changes copy into a shadow table instead of locking. Default false. */
+  onlineMigration?: boolean;
   /** Integrity counter a refused delete climbs. Default 'complianceViolations'. */
   refusedCounter?: string;
+  /** Integrity counter a write with a field the table lacks climbs. Default 'rejectedWrites'. */
+  rejectedCounter?: string;
 }
 
 export class SqlDbNode extends NodeBase implements Reconfigurable {
@@ -60,11 +64,13 @@ export class SqlDbNode extends NodeBase implements Reconfigurable {
   private readonly copy: Copy | undefined;
 
   constructor(config: SqlDbConfig, sink?: EventSink, data?: Dataset) {
-    const { tier = 'S', dataset, indexed = false, schema, asyncDelete = false, refusedCounter, ...base } = config; // `dataset` is resolved by the factory into `data`
+    const { tier = 'S', dataset, indexed = false, schema, asyncDelete = false, onlineMigration = false, refusedCounter, rejectedCounter, ...base } = config; // `dataset` is resolved by the factory into `data`
     super({ degradationCurve: SQL_CURVE, ...base, type: 'sql-db', workerThreads: workersFor(tier), baseLatencyMs: SQL_BASE_MS }, sink);
     this.tier = tier;
     this.indexed = indexed;
-    this.store = schema && new SqlStore(schema, asyncDelete, refusedCounter ?? 'complianceViolations', (tick, level, code, fields) => this.emit(tick, level, code, fields));
+    const counters = { refused: refusedCounter ?? 'complianceViolations', rejected: rejectedCounter ?? 'rejectedWrites' };
+    this.store = schema && new SqlStore(schema, asyncDelete, counters, (tick, level, code, fields) => this.emit(tick, level, code, fields));
+    if (this.store) this.store.migration.online = onlineMigration;
     this.copy = data && new Copy(data);
   }
 

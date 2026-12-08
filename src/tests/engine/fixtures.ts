@@ -58,9 +58,9 @@ let nextId = 1;
 /** A request that has not finished. Ids are never multiples of 200, so none is trace-sampled by accident. */
 export function request(spec: Partial<RequestSpec> & Partial<Omit<MixEntry, 'kind' | 'share'>> = {}): Request {
   if (nextId % 200 === 0) nextId++;
-  const { endpoint, bytes, cpuMs, dbReads, auth, query, ...rest } = spec;
+  const { endpoint, bytes, cpuMs, dbReads, auth, query, fields, ...rest } = spec;
   const kind = rest.kind ?? 'read';
-  const mix: MixEntry = { kind, share: 1, ...(endpoint !== undefined && { endpoint }), ...(bytes !== undefined && { bytes }), ...(cpuMs !== undefined && { cpuMs }), ...(dbReads !== undefined && { dbReads }), ...(auth && { auth }), ...(query && { query }) };
+  const mix: MixEntry = { kind, share: 1, ...(endpoint !== undefined && { endpoint }), ...(bytes !== undefined && { bytes }), ...(cpuMs !== undefined && { cpuMs }), ...(dbReads !== undefined && { dbReads }), ...(auth && { auth }), ...(query && { query }), ...(fields && { fields }) };
   return new Request({ id: nextId++, kind, weight: 1, bornMs: 0, mix, ...rest });
 }
 

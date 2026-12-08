@@ -37,8 +37,8 @@ function schemaLine(ctx: CanvasRenderingContext2D, db: SqlDbNode, x: number, y: 
   let rows = 0;
   for (const table of store.schema.tables.values()) rows += table.rows;
   const sweeps = store.lastPlan?.some((touch) => hops(store.schema, touch) === false) ?? false;
-  const text = db.locked ? 'locked' : `${rows >= 1000 ? `${(rows / 1000).toFixed(rows < 10_000 ? 1 : 0)}k` : Math.round(rows)}${store.lastPlan ? (sweeps ? ' sweep' : ' hop') : ' rows'}`;
-  caption(ctx, text, x, y, db.locked ? palette.error : sweeps ? palette.write : palette.hit);
+  const text = db.locked ? 'locked' : store.migration.copying ? 'copying' : `${rows >= 1000 ? `${(rows / 1000).toFixed(rows < 10_000 ? 1 : 0)}k` : Math.round(rows)}${store.lastPlan ? (sweeps ? ' sweep' : ' hop') : ' rows'}`;
+  caption(ctx, text, x, y, db.locked ? palette.error : store.migration.copying || sweeps ? palette.write : palette.hit);
 }
 
 const hitShare = (resolver: DnsResolverNode): string => `${Math.round((100 * resolver.hits) / Math.max(1, resolver.hits + resolver.misses))}%`;
